@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arahecha - Clima y alertas en Paraguay</title>
+  <meta name="description" content="Pronóstico y alertas meteorológicas derivadas para Paraguay.">
+  <meta name="theme-color" content="#0b6e99" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1a22" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-row">
+      <h1>Arahecha</h1>
+      <p class="location-name" id="location-name" aria-live="polite"></p>
+    </div>
+    <div class="header-row controls">
+      <label for="city-select" class="sr-only">Ciudad</label>
+      <select id="city-select"></select>
+      <button type="button" id="geo-btn">📍 Usar mi ubicación</button>
+    </div>
+    <p id="geo-status" class="geo-status" role="status"></p>
+  </header>
+
+  <main id="main">
+    <p id="offline" class="banner banner-offline" role="status" hidden></p>
+    <p id="loading" class="banner" role="status" hidden>Cargando pronóstico…</p>
+    <div id="error" class="banner banner-error" role="alert" hidden>
+      <span id="error-text"></span>
+      <button type="button" id="retry-btn">Reintentar</button>
+    </div>
+
+    <section id="panel-alertas" role="tabpanel" aria-labelledby="tab-alertas" tabindex="0">
+      <h2 class="sr-only">Alertas</h2>
+      <article class="card current-card" aria-labelledby="current-title">
+        <h3 id="current-title">Condiciones actuales</h3>
+        <div id="current"></div>
+        <p id="updated" class="muted"></p>
+      </article>
+
+      <section class="card push-card" id="push-control" aria-labelledby="push-title">
+        <h3 id="push-title">Notificaciones</h3>
+        <p id="push-message" class="muted"></p>
+        <div class="push-actions">
+          <button type="button" id="push-enable">Activar avisos</button>
+          <button type="button" id="push-disable" hidden>Desactivar avisos</button>
+        </div>
+        <p id="push-note" class="muted" role="status"></p>
+      </section>
+
+      <h3 class="section-title">Granizo</h3>
+      <div id="hail-status" class="alert alert-info" role="status"></div>
+
+      <h3 class="section-title">Alertas para las próximas 48 horas</h3>
+      <ul id="alert-list" class="alert-list"></ul>
+
+      <h3 class="section-title">Próximos eventos</h3>
+      <ol id="timeline" class="timeline"></ol>
+
+      <p class="disclaimer">
+        Las alertas se derivan automáticamente de modelos de pronóstico y
+        <strong>no son avisos oficiales</strong> de la Dirección de Meteorología e Hidrología (DMH).
+        Para avisos oficiales consulte
+        <a href="https://www.meteorologia.gov.py" target="_blank" rel="noopener noreferrer">meteorologia.gov.py</a>.
+      </p>
+    </section>
+
+    <section id="panel-semana" role="tabpanel" aria-labelledby="tab-semana" tabindex="0" hidden>
+      <h2 class="section-title">Pronóstico de 7 días</h2>
+      <ul id="week-list" class="week-list"></ul>
+      <p class="disclaimer">Riesgo estimado a partir de la energía de la tormenta; no es una probabilidad.</p>
+    </section>
+
+    <section id="panel-radar" role="tabpanel" aria-labelledby="tab-radar" tabindex="0" hidden>
+      <h2 class="section-title">Radar</h2>
+      <div id="radar-modes" class="segmented" role="radiogroup" aria-label="Capa del mapa">
+        <button type="button" role="radio" data-mode="rain" aria-checked="true">Lluvia (radar)</button>
+        <button type="button" role="radio" data-mode="ir" aria-checked="false" tabindex="-1">Satélite (nubes)</button>
+        <button type="button" role="radio" data-mode="geocolor" aria-checked="false" tabindex="-1">Satélite (color)</button>
+      </div>
+      <div id="radar-status" class="banner" role="status" hidden>
+        <span id="radar-status-text"></span>
+        <button type="button" id="radar-retry" hidden>Reintentar</button>
+      </div>
+      <div id="radar-map" class="radar-map" role="region" aria-label="Mapa de radar centrado en la ciudad seleccionada"></div>
+      <div class="radar-controls">
+        <button type="button" id="radar-play" aria-pressed="false">▶ Reproducir</button>
+        <label for="radar-slider" class="sr-only">Momento de la imagen</label>
+        <input type="range" id="radar-slider" min="0" max="0" step="1" value="0" disabled>
+      </div>
+      <p id="radar-time" class="radar-time" aria-hidden="true"></p>
+      <p class="disclaimer">
+        Cobertura de radar limitada en algunas zonas de Paraguay. Para el radar oficial, consulte la
+        <a href="https://www.meteorologia.gov.py" target="_blank" rel="noopener noreferrer">DMH</a>.
+        Las imágenes se actualizan cada 10 minutos aproximadamente y el satélite puede tener unos 30 minutos de retraso.
+      </p>
+    </section>
+
+    <section id="panel-reportes" role="tabpanel" aria-labelledby="tab-reportes" tabindex="0" hidden>
+      <h2 class="section-title">Reportes</h2>
+      <div id="reports-content"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Secciones">
+    <div role="tablist" aria-label="Secciones de la aplicación">
+      <button role="tab" id="tab-alertas" data-tab="alertas" aria-controls="panel-alertas" aria-selected="true"><span aria-hidden="true">🚨</span>Alertas</button>
+      <button role="tab" id="tab-semana" data-tab="semana" aria-controls="panel-semana" aria-selected="false" tabindex="-1"><span aria-hidden="true">📅</span>Semana</button>
+      <button role="tab" id="tab-radar" data-tab="radar" aria-controls="panel-radar" aria-selected="false" tabindex="-1"><span aria-hidden="true">🛰️</span>Radar</button>
+      <button role="tab" id="tab-reportes" data-tab="reportes" aria-controls="panel-reportes" aria-selected="false" tabindex="-1"><span aria-hidden="true">📣</span>Reportes</button>
+    </div>
+  </nav>
+
+  <noscript><p class="banner banner-error">Arahecha necesita JavaScript para funcionar.</p></noscript>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

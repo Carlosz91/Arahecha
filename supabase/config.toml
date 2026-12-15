@@ -1,0 +1,11 @@
+# Minimal function settings (used by `supabase functions deploy`).
+# subscribe/unsubscribe are called from the browser with the anon key (JWT is still verified).
+# check-alerts is called by pg_cron with the service role key and re-checks it in code.
+[functions.subscribe]
+verify_jwt = true
+
+[functions.unsubscribe]
+verify_jwt = true
+
+[functions.check-alerts]
+verify_jwt = true

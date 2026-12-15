@@ -1,0 +1,16 @@
+{
+  "name": "Arahecha",
+  "short_name": "Arahecha",
+  "description": "Pronóstico y alertas meteorológicas derivadas para Paraguay.",
+  "lang": "es-PY",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0b6e99",
+  "background_color": "#0b6e99",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

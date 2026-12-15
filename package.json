@@ -1,0 +1,11 @@
+{
+  "name": "arahecha",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Arahecha - weather PWA for Paraguay (stage 1, static, no build step)",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve ."
+  }
+}
