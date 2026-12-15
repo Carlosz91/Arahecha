@@ -122,8 +122,8 @@ async function post(name, body) {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
+      // Publishable keys (sb_publishable_...) are not JWTs: send them only as `apikey`, never as a Bearer token.
       apikey: PUSH_CONFIG.supabaseAnonKey,
-      authorization: `Bearer ${PUSH_CONFIG.supabaseAnonKey}`,
     },
     body: JSON.stringify(body),
   });

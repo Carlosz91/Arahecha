@@ -1,11 +1,13 @@
 # Minimal function settings (used by `supabase functions deploy`).
-# subscribe/unsubscribe are called from the browser with the anon key (JWT is still verified).
+# subscribe/unsubscribe are called from the browser with a publishable key (sb_publishable_..., not a JWT), which
+# the platform's verify_jwt check does not understand. They are public by design and rely on strict input
+# validation (size cap, city allowlist, push-host allowlist) and the ALLOWED_ORIGIN check.
 # check-alerts is called by pg_cron with the service role key and re-checks it in code.
 [functions.subscribe]
-verify_jwt = true
+verify_jwt = false
 
 [functions.unsubscribe]
-verify_jwt = true
+verify_jwt = false
 
 [functions.check-alerts]
 verify_jwt = true

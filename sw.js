@@ -5,7 +5,7 @@
 // - Supabase (REST, auth, realtime websocket) is cross-origin: never handled here, always straight to the network.
 // - Open-Meteo: network-first, falling back to the last cached response
 //   (tagged with `x-arahecha-cache: hit` so the UI can show an offline indicator).
-const VERSION = 'v10';
+const VERSION = 'v11';
 const SHELL_CACHE = `arahecha-shell-${VERSION}`;
 const DATA_CACHE = `arahecha-data-${VERSION}`;
 

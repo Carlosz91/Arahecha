@@ -6,3 +6,5 @@ node_modules/
 Thumbs.db
 supabase/.temp/
 supabase/.branches/
+Dbpass.txt
+*.pass
